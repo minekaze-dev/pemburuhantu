@@ -24,22 +24,22 @@ export function AlienInfo({ alien, scanResult }: AlienInfoProps) {
   const rarityId = RARITY_LABELS_ID[alien.species.rarity] ?? alien.species.rarity;
 
   return (
-    <div className="w-full bg-[#070b12]/80 border border-cyan-500/30 rounded-xl px-3 py-2 flex items-center justify-between gap-3">
+    <div className="w-full bg-[#100e16]/85 border border-amber-500/25 rounded-xl px-3 py-2 flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <div className="flex items-center gap-2 text-xs font-semibold text-white truncate">
+        <div className="flex items-center gap-2 text-xs font-semibold text-stone-100 truncate">
           <span className="font-display tracking-wide">
-            {showName ? alien.species.name : 'Aura Tak Dikenal'}
+            {showName ? alien.species.name : 'Sosok Tak Dikenal'}
           </span>
-          <span className="text-slate-500">·</span>
-          <span className="text-cyan-300 font-normal">
-            {showName ? rarityId : 'Tekan PINDAI'}
+          <span className="text-stone-500">·</span>
+          <span className="text-amber-300 font-normal">
+            {showName ? rarityId : 'Tekan TERAWANG'}
           </span>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5 truncate">
+        <div className="flex items-center gap-2 text-[11px] text-stone-400 mt-0.5 truncate">
           <span className={stateMeta.color}>{stateMeta.text}</span>
           {showName && (
             <>
-              <span className="text-slate-600">·</span>
+              <span className="text-stone-600">·</span>
               <span>Tingkat: {alien.species.difficultyLabel}</span>
             </>
           )}

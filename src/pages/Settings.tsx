@@ -60,13 +60,13 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
     AudioSystem.configure(fresh.settings);
     onSaveChange(fresh);
     setConfirmReset(false);
-    setStatusMessage('Seluruh data permainan berhasil dihapus dan dimulai ulang.');
+    setStatusMessage('Seluruh catatan permainan berhasil dihapus dan dimulai ulang.');
   };
 
   const { settings } = saveData;
 
   return (
-    <div className="min-h-dvh w-full bg-[#07090d] text-slate-100 flex flex-col items-center px-4 py-5 safe-top safe-bottom">
+    <div className="min-h-dvh w-full bg-[#09080d] text-stone-100 flex flex-col items-center px-4 py-5 safe-top safe-bottom">
       <div className="w-full max-w-md md:max-w-2xl space-y-4">
         <header className="flex items-center justify-between gap-3">
           <button
@@ -75,34 +75,34 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
               AudioSystem.playButtonClick();
               onBack();
             }}
-            className="h-11 px-3 rounded-xl bg-[#0d131d] border border-white/10 flex items-center gap-2 text-sm text-slate-200"
+            className="h-11 px-3 rounded-xl bg-[#121017] border border-stone-800 flex items-center gap-2 text-sm text-stone-200"
           >
             <ArrowLeft className="w-4 h-4" />
             <span>Kembali</span>
           </button>
-          <h1 className="font-display text-lg font-bold text-white">PENGATURAN</h1>
+          <h1 className="font-display text-lg font-bold text-stone-100">PENGATURAN</h1>
         </header>
 
         {statusMessage && (
-          <div className="rounded-xl bg-cyan-950/60 border border-cyan-500/40 px-3 py-2 text-xs text-cyan-200">
+          <div className="rounded-xl bg-amber-950/50 border border-amber-500/35 px-3 py-2 text-xs text-amber-100">
             {statusMessage}
           </div>
         )}
 
         {/* Audio & Haptic Controls */}
-        <section className="rounded-2xl bg-[#0d131d] border border-white/10 divide-y divide-white/5">
+        <section className="rounded-2xl bg-[#121017] border border-stone-800 divide-y divide-stone-800/80">
           <div className="p-4 flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium text-white">Efek Suara</div>
-              <div className="text-xs text-slate-400">Suara pemindai EMF, sinar penangkap, dan hantu</div>
+              <div className="text-sm font-medium text-stone-100">Efek Suara</div>
+              <div className="text-xs text-stone-400">Suara terawang, penyegelan, dan suara hantu</div>
             </div>
             <button
               type="button"
               onClick={() => updateSettings({ soundEnabled: !settings.soundEnabled })}
               className={`h-10 px-4 rounded-xl text-xs font-display font-bold ${
                 settings.soundEnabled
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-slate-800 text-slate-300'
+                  ? 'bg-amber-600 text-stone-950'
+                  : 'bg-stone-800 text-stone-300'
               }`}
             >
               {settings.soundEnabled ? 'AKTIF' : 'MATI'}
@@ -111,16 +111,16 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
 
           <div className="p-4 flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium text-white">Musik Latar</div>
-              <div className="text-xs text-slate-400">Suasana mistis saat menjelajah</div>
+              <div className="text-sm font-medium text-stone-100">Suasana Malam</div>
+              <div className="text-xs text-stone-400">Alunan sunyi pengiring perburuan</div>
             </div>
             <button
               type="button"
               onClick={() => updateSettings({ musicEnabled: !settings.musicEnabled })}
               className={`h-10 px-4 rounded-xl text-xs font-display font-bold ${
                 settings.musicEnabled
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-slate-800 text-slate-300'
+                  ? 'bg-amber-600 text-stone-950'
+                  : 'bg-stone-800 text-stone-300'
               }`}
             >
               {settings.musicEnabled ? 'AKTIF' : 'MATI'}
@@ -129,16 +129,16 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
 
           <div className="p-4 flex items-center justify-between">
             <div>
-              <div className="text-sm font-medium text-white">Getaran Perangkat</div>
-              <div className="text-xs text-slate-400">Getaran haptik saat mengunci hantu</div>
+              <div className="text-sm font-medium text-stone-100">Getaran Perangkat</div>
+              <div className="text-xs text-stone-400">Getaran saat menyegel makhluk halus</div>
             </div>
             <button
               type="button"
               onClick={() => updateSettings({ vibrationEnabled: !settings.vibrationEnabled })}
               className={`h-10 px-4 rounded-xl text-xs font-display font-bold ${
                 settings.vibrationEnabled
-                  ? 'bg-emerald-500 text-slate-950'
-                  : 'bg-slate-800 text-slate-300'
+                  ? 'bg-amber-600 text-stone-950'
+                  : 'bg-stone-800 text-stone-300'
               }`}
             >
               {settings.vibrationEnabled ? 'AKTIF' : 'MATI'}
@@ -147,8 +147,8 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
 
           <div className="p-4 space-y-2.5">
             <div>
-              <div className="text-sm font-medium text-white">Kualitas Grafis 3D</div>
-              <div className="text-xs text-slate-400">Sesuaikan detail visual dengan performa HP</div>
+              <div className="text-sm font-medium text-stone-100">Kualitas Tampilan</div>
+              <div className="text-xs text-stone-400">Sesuaikan detail visual dengan kemampuan HP</div>
             </div>
             <div className="grid grid-cols-3 gap-2">
               {(['low', 'medium', 'high'] as GraphicsQuality[]).map((q) => (
@@ -158,8 +158,8 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
                   onClick={() => updateSettings({ graphicsQuality: q })}
                   className={`h-10 rounded-xl text-xs font-display font-bold uppercase ${
                     settings.graphicsQuality === q
-                      ? 'bg-cyan-500 text-slate-950'
-                      : 'bg-slate-800 text-slate-300'
+                      ? 'bg-amber-600 text-stone-950'
+                      : 'bg-stone-800 text-stone-300'
                   }`}
                 >
                   {QUALITY_LABELS[q]}
@@ -169,15 +169,15 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
           </div>
         </section>
 
-        {/* System Diagnostics */}
-        <section className="rounded-2xl bg-[#0d131d] border border-white/10 p-4 space-y-3">
-          <h2 className="font-display text-sm font-bold text-cyan-300">
-            STATUS PERANGKAT & IZIN
+        {/* System Permissions */}
+        <section className="rounded-2xl bg-[#121017] border border-stone-800 p-4 space-y-3">
+          <h2 className="font-display text-sm font-bold text-amber-300">
+            IZIN KAMERA & DUKUNGAN AR
           </h2>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300">Status Izin Kamera</span>
-            <span className="font-mono-num text-white">
+            <span className="text-stone-300">Izin Kamera</span>
+            <span className="font-mono-num text-stone-100">
               {caps
                 ? caps.cameraPermission === 'granted'
                   ? 'Diizinkan'
@@ -189,7 +189,7 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300">Dukungan WebXR AR</span>
+            <span className="text-stone-300">Mode AR Spasial (WebXR)</span>
             <span
               className={`font-mono-num ${
                 caps?.webXRSupported ? 'text-emerald-400' : 'text-amber-300'
@@ -200,7 +200,7 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
           </div>
 
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300">Koneksi Aman HTTPS</span>
+            <span className="text-stone-300">Koneksi Aman (HTTPS)</span>
             <span
               className={`font-mono-num ${caps?.isHttps ? 'text-emerald-400' : 'text-red-400'}`}
             >
@@ -211,25 +211,25 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
           <button
             type="button"
             onClick={requestCameraPermissionTest}
-            className="w-full h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 text-xs font-medium flex items-center justify-center gap-2"
+            className="w-full h-11 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-200 text-xs font-medium flex items-center justify-center gap-2"
           >
             <Camera className="w-4 h-4" />
             <span>Uji & Minta Izin Kamera</span>
           </button>
         </section>
 
-        {/* Danger Zone: Reset Data */}
-        <section className="rounded-2xl bg-[#0d131d] border border-red-500/30 p-4">
+        {/* Danger Zone */}
+        <section className="rounded-2xl bg-[#121017] border border-red-500/30 p-4">
           <button
             type="button"
             onClick={() => {
               AudioSystem.playButtonClick();
               setConfirmReset(true);
             }}
-            className="w-full h-11 rounded-xl bg-red-950/70 hover:bg-red-900/70 border border-red-500/40 text-red-200 text-xs font-display font-bold flex items-center justify-center gap-2"
+            className="w-full h-11 rounded-xl bg-red-950/60 hover:bg-red-900/60 border border-red-500/35 text-red-200 text-xs font-display font-bold flex items-center justify-center gap-2"
           >
             <Trash2 className="w-4 h-4" />
-            <span>HAPUS & RESET DATA GAME</span>
+            <span>HAPUS & ULANGI CATATAN GAME</span>
           </button>
         </section>
       </div>
@@ -237,16 +237,16 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
       {/* Confirmation Modal */}
       {confirmReset && (
         <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-[#0d131d] border border-red-500/40 rounded-3xl p-5 space-y-4 text-center">
-            <h3 className="font-display text-lg font-bold text-white">Reset Seluruh Progres?</h3>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Level, XP, Koin, Koleksi Hantu, dan seluruh progres misi akan dihapus secara permanen dari perangkat ini.
+          <div className="w-full max-w-sm bg-[#121017] border border-red-500/40 rounded-3xl p-5 space-y-4 text-center">
+            <h3 className="font-display text-lg font-bold text-stone-100">Hapus Seluruh Progres?</h3>
+            <p className="text-xs text-stone-300 leading-relaxed">
+              Tingkat, Ilmu, Koin, Kitab Hantu, dan seluruh catatan misi akan dihapus secara permanen dari perangkat ini.
             </p>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
                 onClick={() => setConfirmReset(false)}
-                className="h-11 rounded-xl bg-slate-800 text-slate-200 text-xs font-medium"
+                className="h-11 rounded-xl bg-stone-800 text-stone-200 text-xs font-medium"
               >
                 Batal
               </button>
@@ -255,7 +255,7 @@ export function Settings({ saveData, onSaveChange, onBack }: SettingsProps) {
                 onClick={handleReset}
                 className="h-11 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-display font-bold"
               >
-                Ya, Reset Data
+                Ya, Hapus Data
               </button>
             </div>
           </div>

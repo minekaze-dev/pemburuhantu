@@ -75,24 +75,24 @@ export function GameHUD({
       {/* TOP HUD */}
       <div className="flex items-start justify-between gap-2 pt-1">
         {/* Player Level & Mode label */}
-        <div className="pointer-events-auto bg-[#070b12]/80 border border-white/10 rounded-xl px-3 py-2 min-w-[116px]">
+        <div className="pointer-events-auto bg-[#100e16]/85 border border-amber-500/20 rounded-xl px-3 py-2 min-w-[116px]">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-xs font-display font-bold text-emerald-400">
-              LVL {player.level}
+            <span className="text-xs font-display font-bold text-amber-400">
+              TKT {player.level}
             </span>
-            <span className="text-[11px] font-mono-num text-slate-300">
+            <span className="text-[11px] font-mono-num text-stone-300">
               {player.xp}/{player.xpToNextLevel}
             </span>
           </div>
-          <div className="mt-1.5 h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+          <div className="mt-1.5 h-1.5 w-full rounded-full bg-stone-800 overflow-hidden">
             <div
-              className="h-full bg-emerald-400 transition-all duration-300"
+              className="h-full bg-amber-500 transition-all duration-300"
               style={{ width: `${xpRatio}%` }}
             />
           </div>
           {gameState.arMode !== 'webxr' && (
             <div className="mt-1.5 text-[10px] font-mono-num tracking-wider text-amber-300">
-              {gameState.arMode === 'camera-fallback' ? 'MODE KAMERA' : 'MODE DEMO'}
+              {gameState.arMode === 'camera-fallback' ? 'MODE KAMERA' : 'ALAM MALAM'}
             </div>
           )}
         </div>
@@ -107,7 +107,7 @@ export function GameHUD({
           <button
             type="button"
             onClick={onPause}
-            className="w-11 h-11 rounded-xl bg-[#070b12]/80 border border-white/15 flex items-center justify-center text-slate-100 hover:bg-slate-800 active:scale-95 transition-transform"
+            className="w-11 h-11 rounded-xl bg-[#100e16]/85 border border-stone-700/80 flex items-center justify-center text-stone-100 hover:bg-stone-800 active:scale-95 transition-transform"
             aria-label="Jeda Permainan"
           >
             <Pause className="w-5 h-5" />
@@ -116,7 +116,7 @@ export function GameHUD({
             <button
               type="button"
               onClick={onEnableGyro}
-              className="w-11 h-11 rounded-xl bg-[#070b12]/80 border border-cyan-500/30 flex items-center justify-center text-cyan-300 hover:bg-slate-800 active:scale-95 transition-transform"
+              className="w-11 h-11 rounded-xl bg-[#100e16]/85 border border-amber-500/30 flex items-center justify-center text-amber-300 hover:bg-stone-800 active:scale-95 transition-transform"
               title="Aktifkan Sensor Orientasi"
               aria-label="Aktifkan Giroskop"
             >
@@ -130,7 +130,7 @@ export function GameHUD({
       <div className="relative flex-1 flex flex-col items-center justify-center">
         {/* Safety notice */}
         {showSafetyBanner && (
-          <div className="absolute top-2 left-1/2 -translate-x-1/2 max-w-[320px] w-full bg-amber-950/85 border border-amber-500/50 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-amber-100 shadow-lg">
+          <div className="absolute top-2 left-1/2 -translate-x-1/2 max-w-[320px] w-full bg-amber-950/90 border border-amber-500/45 rounded-xl px-3 py-2 flex items-center gap-2 text-[11px] text-amber-100 shadow-lg">
             <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
             <span>Perhatikan kondisi sekitar Anda. Jangan berlari atau melangkah di tempat berbahaya saat berburu.</span>
           </div>
@@ -141,18 +141,18 @@ export function GameHUD({
           <div className="absolute top-14 left-1/2 -translate-x-1/2 bg-emerald-950/90 border border-emerald-400/60 rounded-xl px-3.5 py-2 text-xs text-emerald-100 shadow-lg text-center">
             <div className="font-display font-bold text-emerald-300">Misi Selesai: {missionBanner.name}</div>
             <div className="text-[11px] text-emerald-200">
-              +{missionBanner.rewardXp} XP · +{missionBanner.rewardCoins} Koin
+              +{missionBanner.rewardXp} Ilmu · +{missionBanner.rewardCoins} Koin
             </div>
           </div>
         )}
 
         {/* Scan result callout */}
         {gameState.scanResult && Date.now() - gameState.scanResult.timestamp < 5200 && (
-          <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-[#070b12]/85 border border-cyan-400/50 rounded-xl px-3.5 py-2 text-center shadow-lg">
-            <div className="text-xs font-display font-bold text-cyan-300">
+          <div className="absolute top-3 left-1/2 -translate-x-1/2 bg-[#100e16]/90 border border-amber-500/45 rounded-xl px-3.5 py-2 text-center shadow-lg">
+            <div className="text-xs font-display font-bold text-amber-300">
               {gameState.scanResult.alienName}
             </div>
-            <div className="text-[11px] text-slate-200">
+            <div className="text-[11px] text-stone-200">
               {gameState.scanResult.directionLabel} ({gameState.scanResult.distance.toFixed(1)}m) · Tingkat{' '}
               {gameState.scanResult.difficultyLabel}
             </div>
@@ -160,25 +160,25 @@ export function GameHUD({
         )}
 
         {gameState.phase === 'PLACING' && (
-          <div className="pointer-events-auto flex flex-col items-center text-center max-w-[300px] bg-[#070b12]/80 border border-cyan-500/40 rounded-2xl p-4 shadow-xl">
-            <div className="text-sm font-display font-bold text-cyan-300">
+          <div className="pointer-events-auto flex flex-col items-center text-center max-w-[300px] bg-[#100e16]/88 border border-amber-500/35 rounded-2xl p-4 shadow-xl">
+            <div className="text-sm font-display font-bold text-amber-300">
               {gameState.arMode === 'webxr'
                 ? gameState.surfaceDetected
-                  ? 'Permukaan Terdeteksi'
+                  ? 'Tempat Terdeteksi'
                   : 'Mengarahkan Kamera ke Lantai...'
                 : 'Tentukan Titik Penampakan'}
             </div>
-            <p className="text-xs text-slate-300 mt-1">
+            <p className="text-xs text-stone-300 mt-1">
               {gameState.arMode === 'webxr'
-                ? 'Arahkan kamera ke lantai atau area datar, lalu tekan tombol di bawah untuk mendeteksi hantu.'
+                ? 'Arahkan kamera ke lantai atau sudut ruangan, lalu tekan tombol di bawah untuk merasakan kehadiran hantu.'
                 : 'Geser layar untuk melihat sekitar, lalu tekan tombol di bawah untuk memunculkan hantu.'}
             </p>
             <button
               type="button"
               onClick={onPlaceAlien}
-              className="mt-3 w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm tracking-wide active:scale-95 transition-transform"
+              className="mt-3 w-full h-11 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-display font-bold text-sm tracking-wide active:scale-95 transition-transform"
             >
-              DETEKSI PENAMPAKAN
+              MUNCULKAN PENAMPAKAN
             </button>
           </div>
         )}

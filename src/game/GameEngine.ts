@@ -777,7 +777,7 @@ export class GameEngine {
     this.phase = 'ERROR';
     this.emitState(
       'Konteks WebGL Terputus',
-      'GPU perangkat menghentikan sesi grafis sementara. Tekan Coba Lagi atau gunakan Mode Demo.',
+      'GPU perangkat menghentikan sesi grafis sementara. Tekan Coba Lagi untuk memulai ulang kamera perburuan.',
     );
   };
 

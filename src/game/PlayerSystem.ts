@@ -48,9 +48,9 @@ export class PlayerSystem {
     return [
       {
         id: 'upgrade_beam',
-        name: 'Penguat Sinar Penangkap',
+        name: 'Lentera Penyegel Roh',
         description:
-          'Mempercepat proses penyegelan hantu sebesar +18% per level.',
+          'Mempercepat proses penyegelan hantu sebesar +18% per tingkat.',
         cost: 120 * upgrades.beamLevel,
         type: 'upgrade_beam',
         level: upgrades.beamLevel,
@@ -58,9 +58,9 @@ export class PlayerSystem {
       },
       {
         id: 'upgrade_stabilizer',
-        name: 'Penahan Aura Dingin',
+        name: 'Tasbih Penahan Roh',
         description:
-          'Memperlambat gerak kabur hantu saat dibidik sebesar 10% per level.',
+          'Memperlambat gerak kabur hantu saat disegel sebesar 10% per tingkat.',
         cost: 110 * upgrades.stabilizerLevel,
         type: 'upgrade_stabilizer',
         level: upgrades.stabilizerLevel,
@@ -68,9 +68,9 @@ export class PlayerSystem {
       },
       {
         id: 'upgrade_radar',
-        name: 'Penguat Sensor EMF',
+        name: 'Dupa Mata Batin',
         description:
-          'Mempercepat isi ulang pemindai EMF sebesar 0,8 detik per level.',
+          'Mempercepat waktu tunggu terawang gaib sebesar 0,8 detik per tingkat.',
         cost: 100 * upgrades.radarLevel,
         type: 'upgrade_radar',
         level: upgrades.radarLevel,
@@ -80,7 +80,7 @@ export class PlayerSystem {
         id: 'consumable_beacon',
         name: 'Jimat Pemanggil Ratu Gaib',
         description:
-          'Memanggil Boss Hantu Ratu Gaib pada sesi perburuan AR berikutnya.',
+          'Memanggil Boss Hantu Ratu Gaib pada sesi perburuan malam berikutnya.',
         cost: 220,
         type: 'consumable_beacon',
         ownedCount: save.overlordBeacons,

@@ -72,7 +72,7 @@ export class CameraFallback {
     } catch (err) {
       const name = err instanceof DOMException ? err.name : '';
       if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-        throw new Error('Izin kamera ditolak oleh pengguna. Izinkan akses kamera atau gunakan Mode Demo.');
+        throw new Error('Izin kamera ditolak oleh pengguna. Izinkan akses kamera pada pengaturan browser Anda lalu coba lagi.');
       }
       if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
         throw new Error('Kamera belakang tidak ditemukan pada perangkat ini.');

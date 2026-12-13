@@ -167,8 +167,8 @@ export function createDefaultDailyMissions(): Mission[] {
     {
       id: 'daily_scan_5',
       category: 'daily',
-      name: 'Kalibrasi EMF',
-      description: 'Gunakan tombol PINDAI sebanyak 5 kali saat berburu.',
+      name: 'Menajamkan Mata Batin',
+      description: 'Gunakan tombol TERAWANG sebanyak 5 kali saat berburu.',
       targetType: 'use_scanner',
       targetCount: 5,
       progress: 0,

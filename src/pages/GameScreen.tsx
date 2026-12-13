@@ -4,7 +4,7 @@ import {
   ArrowLeft,
   Camera,
   CheckCircle2,
-  Cpu,
+  Flame,
   Play,
   RotateCcw,
   ShieldAlert,
@@ -32,7 +32,7 @@ interface GameScreenProps {
 
 const INITIAL_GAME_STATE: GameState = {
   phase: 'PREPARING',
-  arMode: 'demo',
+  arMode: 'camera-fallback',
   surfaceDetected: false,
   alienPlaced: false,
   activeAlien: null,
@@ -119,10 +119,8 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
     if (!capabilities) return;
     if (capabilities.webXRSupported) {
       await launchMode('webxr');
-    } else if (capabilities.cameraSupported && capabilities.isHttps) {
-      await launchMode('camera-fallback');
     } else {
-      await launchMode('demo');
+      await launchMode('camera-fallback');
     }
   };
 
@@ -138,7 +136,7 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
   return (
     <div
       ref={rootOverlayRef}
-      className="relative w-full h-dvh bg-[#07090d] text-slate-100 overflow-hidden select-none"
+      className="relative w-full h-dvh bg-[#09080d] text-stone-100 overflow-hidden select-none"
     >
       <video
         ref={videoRef}
@@ -156,36 +154,36 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
 
       <div ref={canvasMountRef} className="absolute inset-0 w-full h-full" />
 
-      {/* 1. AR PREPARATION SCREEN */}
+      {/* 1. PREPARATION SCREEN */}
       {gameState.phase === 'PREPARING' && (
-        <div className="relative z-30 h-full w-full flex flex-col items-center justify-between px-4 py-6 safe-top safe-bottom overflow-y-auto bg-[#07090d]">
+        <div className="relative z-30 h-full w-full flex flex-col items-center justify-between px-4 py-6 safe-top safe-bottom overflow-y-auto bg-[#09080d]">
           <div className="w-full max-w-md flex items-center justify-between">
             <button
               type="button"
               onClick={handleExit}
-              className="h-11 px-3 rounded-xl bg-slate-900 border border-white/10 flex items-center gap-2 text-sm text-slate-200"
+              className="h-11 px-3 rounded-xl bg-[#121017] border border-stone-800 flex items-center gap-2 text-sm text-stone-200"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Menu</span>
             </button>
-            <span className="text-xs font-display font-semibold text-cyan-300 tracking-wider">
-              PERSIAPAN PEMBURU AR
+            <span className="text-xs font-display font-semibold text-amber-400 tracking-wider">
+              PERSIAPAN PERBURUAN
             </span>
           </div>
 
-          <div className="w-full max-w-md bg-[#0d131d] border border-cyan-500/25 rounded-3xl p-5 space-y-4 my-4">
+          <div className="w-full max-w-md bg-[#121017] border border-amber-500/20 rounded-3xl p-5 space-y-4 my-4">
             <div>
-              <h2 className="font-display text-xl font-bold text-white">
-                Kalibrasi Sensor Gaib
+              <h2 className="font-display text-xl font-bold text-stone-100">
+                Membuka Pandangan Gaib
               </h2>
-              <p className="text-xs text-slate-400 mt-1">
-                Sistem memeriksa dukungan WebXR AR dan izin kamera smartphone Anda.
+              <p className="text-xs text-stone-400 mt-1">
+                Periksa kesiapan kamera dan pelacakan ruang sebelum melangkah ke alam gaib.
               </p>
             </div>
 
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-center justify-between py-2 border-b border-slate-800">
-                <span className="text-slate-300">Koneksi Aman (HTTPS)</span>
+              <div className="flex items-center justify-between py-2 border-b border-stone-800">
+                <span className="text-stone-300">Koneksi Aman (HTTPS)</span>
                 <span
                   className={
                     capabilities?.isHttps ? 'text-emerald-400 font-semibold' : 'text-red-400 font-semibold'
@@ -194,8 +192,8 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                   {probing ? 'Memeriksa...' : capabilities?.isHttps ? 'Aktif' : 'Tidak Tersedia'}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-slate-800">
-                <span className="text-slate-300">WebXR AR Spasial</span>
+              <div className="flex items-center justify-between py-2 border-b border-stone-800">
+                <span className="text-stone-300">Pelacakan Ruang (WebXR)</span>
                 <span
                   className={
                     capabilities?.webXRSupported
@@ -210,13 +208,13 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                       : 'Mode Kamera'}
                 </span>
               </div>
-              <div className="flex items-center justify-between py-2 border-b border-slate-800">
-                <span className="text-slate-300">Kamera Belakang</span>
+              <div className="flex items-center justify-between py-2 border-b border-stone-800">
+                <span className="text-stone-300">Kamera Belakang</span>
                 <span
                   className={
                     capabilities?.cameraSupported
-                      ? 'text-cyan-300 font-semibold'
-                      : 'text-amber-300 font-semibold'
+                      ? 'text-amber-300 font-semibold'
+                      : 'text-stone-400 font-semibold'
                   }
                 >
                   {probing
@@ -249,32 +247,26 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                 type="button"
                 disabled={probing || launching}
                 onClick={handleSmartStartAR}
-                className="w-full h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-display font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
+                className="w-full h-12 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-stone-950 font-display font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
               >
-                <Camera className="w-4 h-4" />
+                {capabilities?.webXRSupported ? (
+                  <Flame className="w-4 h-4 fill-current" />
+                ) : (
+                  <Camera className="w-4 h-4" />
+                )}
                 <span>
                   {launching
-                    ? 'MENGAKTIFKAN...'
+                    ? 'MEMBUKA GERBANG...'
                     : capabilities?.webXRSupported
-                      ? 'MULAI BERBURU (WEBXR AR)'
-                      : 'MULAI BERBURU (KAMERA AR)'}
+                      ? 'MULAI BERBURU (AR)'
+                      : 'BUKA KAMERA PERBURUAN'}
                 </span>
-              </button>
-
-              <button
-                type="button"
-                disabled={launching}
-                onClick={() => launchMode('demo')}
-                className="w-full h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-cyan-500/30 font-medium text-xs flex items-center justify-center gap-2 active:scale-[0.98] transition-transform"
-              >
-                <Cpu className="w-4 h-4" />
-                <span>MODE DEMO VIRTUAL (TANPA KAMERA)</span>
               </button>
             </div>
           </div>
 
-          <div className="text-[11px] text-slate-500 text-center">
-            WebXR berjalan optimal di Chrome Android dengan Layanan AR Google Play.
+          <div className="text-[11px] text-stone-500 text-center">
+            Pelacakan ruang penuh berjalan optimal di Chrome Android dengan Layanan AR.
           </div>
         </div>
       )}
@@ -299,10 +291,10 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
       {/* 3. PAUSE OVERLAY */}
       {gameState.phase === 'PAUSED' && (
         <div className="absolute inset-0 z-40 bg-black/80 flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-[#0d131d] border border-cyan-500/30 rounded-3xl p-5 space-y-4 text-center">
-            <h3 className="font-display text-xl font-bold text-white">PERMAINAN DIJEDA</h3>
-            <p className="text-xs text-slate-400">
-              Pergerakan hantu dan waktu perburuan dihentikan sementara.
+          <div className="w-full max-w-sm bg-[#121017] border border-amber-500/30 rounded-3xl p-5 space-y-4 text-center">
+            <h3 className="font-display text-xl font-bold text-stone-100">PERBURUAN DIJEDA</h3>
+            <p className="text-xs text-stone-400">
+              Pergerakan roh halus dan waktu perburuan dihentikan sementara.
             </p>
             <div className="space-y-2.5 pt-1">
               <button
@@ -311,7 +303,7 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                   AudioSystem.playButtonClick();
                   engineRef.current?.resume();
                 }}
-                className="w-full h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm flex items-center justify-center gap-2"
+                className="w-full h-12 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-display font-bold text-sm flex items-center justify-center gap-2"
               >
                 <Play className="w-4 h-4 fill-current" />
                 <span>LANJUTKAN</span>
@@ -322,7 +314,7 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                   AudioSystem.playButtonClick();
                   engineRef.current?.restart();
                 }}
-                className="w-full h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-medium text-sm flex items-center justify-center gap-2"
+                className="w-full h-11 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-100 font-medium text-sm flex items-center justify-center gap-2"
               >
                 <RotateCcw className="w-4 h-4" />
                 <span>ULANGI</span>
@@ -342,33 +334,33 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
       {/* 4. CAPTURE RESULT MODAL */}
       {gameState.phase === 'CAPTURED_RESULT' && captureResult && (
         <div className="absolute inset-0 z-40 bg-black/85 flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-[#0d131d] border border-emerald-500/40 rounded-3xl p-5 space-y-4 text-center">
+          <div className="w-full max-w-sm bg-[#121017] border border-amber-500/35 rounded-3xl p-5 space-y-4 text-center">
             <div className="mx-auto w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-400 flex items-center justify-center text-emerald-400">
               <CheckCircle2 className="w-7 h-7" />
             </div>
 
             <div>
-              <div className="text-xs font-display tracking-widest text-emerald-400">
-                {captureResult.isFirstDiscovery ? 'HANTU BARU DITEMUKAN!' : 'PENYEGELAN BERHASIL'}
+              <div className="text-xs font-display tracking-widest text-amber-400">
+                {captureResult.isFirstDiscovery ? 'SOSOK BARU TERCATAT!' : 'PENYEGELAN BERHASIL'}
               </div>
-              <h3 className="font-display text-2xl font-bold text-white mt-0.5">
+              <h3 className="font-display text-2xl font-bold text-stone-100 mt-0.5">
                 {captureResult.alienName}
               </h3>
-              <div className="text-xs text-slate-400 mt-0.5">
+              <div className="text-xs text-stone-400 mt-0.5">
                 {RARITY_LABELS_ID[captureResult.rarity] ?? captureResult.rarity} · Waktu{' '}
                 {captureResult.captureTimeSec} dtk · Beruntun #{captureResult.streakCount}
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 bg-slate-900/80 border border-white/10 rounded-2xl p-3">
+            <div className="grid grid-cols-2 gap-2.5 bg-stone-900/80 border border-stone-800 rounded-2xl p-3">
               <div>
-                <div className="text-[11px] text-slate-400">XP Diperoleh</div>
-                <div className="font-mono-num text-lg font-bold text-cyan-300">
+                <div className="text-[11px] text-stone-400">Ilmu Diperoleh</div>
+                <div className="font-mono-num text-lg font-bold text-emerald-400">
                   +{captureResult.xpEarned}
                 </div>
               </div>
               <div>
-                <div className="text-[11px] text-slate-400">Koin Diperoleh</div>
+                <div className="text-[11px] text-stone-400">Koin Diperoleh</div>
                 <div className="font-mono-num text-lg font-bold text-amber-300">
                   +{captureResult.coinsEarned}
                 </div>
@@ -376,17 +368,17 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
             </div>
 
             {captureResult.leveledUp && (
-              <div className="rounded-xl bg-emerald-500/15 border border-emerald-400/50 py-2 px-3 text-xs font-display font-bold text-emerald-300">
-                NAIK LEVEL! Anda sekarang Level {captureResult.newLevel}
+              <div className="rounded-xl bg-amber-500/15 border border-amber-400/50 py-2 px-3 text-xs font-display font-bold text-amber-300">
+                NAIK TINGKAT! Anda sekarang Tingkat {captureResult.newLevel}
               </div>
             )}
 
             {captureResult.completedMissions.length > 0 && (
-              <div className="rounded-xl bg-cyan-500/10 border border-cyan-500/30 p-2.5 text-left space-y-1">
-                <div className="text-[11px] font-semibold text-cyan-300">Misi Selesai:</div>
+              <div className="rounded-xl bg-emerald-950/40 border border-emerald-500/35 p-2.5 text-left space-y-1">
+                <div className="text-[11px] font-semibold text-emerald-300">Misi Selesai:</div>
                 {captureResult.completedMissions.map((m) => (
-                  <div key={m.id} className="text-xs text-slate-200">
-                    {m.name} (+{m.rewardXp} XP · +{m.rewardCoins} Koin)
+                  <div key={m.id} className="text-xs text-stone-200">
+                    {m.name} (+{m.rewardXp} Ilmu · +{m.rewardCoins} Koin)
                   </div>
                 ))}
               </div>
@@ -400,14 +392,14 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                   setCaptureResult(null);
                   engineRef.current?.spawnNextAlien();
                 }}
-                className="w-full h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-sm"
+                className="w-full h-12 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-display font-bold text-sm"
               >
                 BURU HANTU BERIKUTNYA
               </button>
               <button
                 type="button"
                 onClick={handleExit}
-                className="w-full h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-sm"
+                className="w-full h-11 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium text-sm"
               >
                 KEMBALI KE MENU
               </button>
@@ -418,18 +410,18 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
 
       {/* 5. ERROR & FALLBACK RECOVERY OVERLAY */}
       {gameState.phase === 'ERROR' && (
-        <div className="absolute inset-0 z-40 bg-[#07090d]/95 flex items-center justify-center px-4">
-          <div className="w-full max-w-sm bg-[#0d131d] border border-red-500/40 rounded-3xl p-5 space-y-4 text-center">
+        <div className="absolute inset-0 z-40 bg-[#09080d]/95 flex items-center justify-center px-4">
+          <div className="w-full max-w-sm bg-[#121017] border border-red-500/40 rounded-3xl p-5 space-y-4 text-center">
             <div className="mx-auto w-12 h-12 rounded-full bg-red-500/15 border border-red-400/50 flex items-center justify-center text-red-400">
               <AlertCircle className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-display text-lg font-bold text-white">
-                {gameState.errorTitle ?? 'Kendala Sistem AR'}
+              <h3 className="font-display text-lg font-bold text-stone-100">
+                {gameState.errorTitle ?? 'Kendala Kamera / AR'}
               </h3>
-              <p className="text-xs text-slate-300 mt-1.5 leading-relaxed">
+              <p className="text-xs text-stone-300 mt-1.5 leading-relaxed">
                 {gameState.errorMessage ??
-                  'Tidak dapat memulai kamera atau WebXR. Anda tetap dapat bermain melalui Mode Demo Virtual.'}
+                  'Tidak dapat membuka kamera atau pelacakan AR. Pastikan izin kamera aktif dan berjalan melalui HTTPS.'}
               </p>
             </div>
 
@@ -438,18 +430,11 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                 <button
                   type="button"
                   onClick={() => launchMode('camera-fallback')}
-                  className="w-full h-11 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-display font-bold text-xs"
+                  className="w-full h-11 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-display font-bold text-xs"
                 >
                   GUNAKAN MODE KAMERA
                 </button>
               )}
-              <button
-                type="button"
-                onClick={() => launchMode('demo')}
-                className="w-full h-11 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-bold text-xs"
-              >
-                MAIN DI MODE DEMO VIRTUAL
-              </button>
               <button
                 type="button"
                 onClick={() => {
@@ -458,14 +443,14 @@ export function GameScreen({ saveData, onSaveChange, onExitToMenu }: GameScreenP
                   setGameState(INITIAL_GAME_STATE);
                   void probeDevice();
                 }}
-                className="w-full h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium text-xs"
+                className="w-full h-11 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-200 font-medium text-xs"
               >
                 COBA LAGI
               </button>
               <button
                 type="button"
                 onClick={handleExit}
-                className="w-full h-10 rounded-xl text-slate-400 hover:text-slate-200 text-xs"
+                className="w-full h-10 rounded-xl text-stone-400 hover:text-stone-200 text-xs"
               >
                 Kembali ke Menu Utama
               </button>
