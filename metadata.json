@@ -1,0 +1,6 @@
+{
+  "name": "ALIEN PURSUIT AR",
+  "description": "The Invasion Is Closer Than You Think. Real Augmented Reality alien hunting mobile web game powered by WebXR and Three.js.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
