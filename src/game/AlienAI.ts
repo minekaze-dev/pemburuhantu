@@ -12,10 +12,10 @@ export interface AlienAIContext {
 export class AlienAI {
   static createContext(): AlienAIContext {
     return {
-      state: 'PATROL',
+      state: Math.random() < 0.78 ? 'PATROL' : 'IDLE',
       stateTimer: 0,
-      idleDuration: 1.5 + Math.random() * 1.5,
-      patrolDuration: 3.5 + Math.random() * 3.0,
+      idleDuration: 0.7 + Math.random() * 1.1,
+      patrolDuration: 2.0 + Math.random() * 2.5,
       wasDetectedNotified: false,
       lastEscapeSoundAt: 0,
     };

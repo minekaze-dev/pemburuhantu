@@ -66,6 +66,7 @@ export class GameEngine {
   private sessionElapsedSec = 0;
   private surfaceDetected = false;
   private alienPlaced = false;
+  private lastFloorY = 0;
   private capturedDissolveTimer = 0;
   private pendingCaptureFinish = false;
 
@@ -166,16 +167,26 @@ export class GameEngine {
         this.renderer.compile(this.scene, this.camera);
       }
 
-      this.phase = 'PLACING';
-      this.surfaceDetected = mode !== 'webxr';
-      this.alienPlaced = false;
-      this.fallbackReticle.visible = mode !== 'webxr';
-      this.clock.start();
-      this.emitState();
-
       if (mode === 'webxr') {
+        this.phase = 'PLACING';
+        this.surfaceDetected = false;
+        this.alienPlaced = false;
+        this.fallbackReticle.visible = false;
+        this.clock.start();
+        this.emitState();
         this.renderer.setAnimationLoop(this.onXRFrame);
       } else {
+        this.lastFloorY = 0;
+        this.surfaceDetected = true;
+        this.fallbackReticle.visible = false;
+        this.clock.start();
+        const randomSpawn = this.computeRandomSpawnPosition(this.lastFloorY);
+        this.spawnAlienAt(randomSpawn);
+        this.alienPlaced = true;
+        this.phase = 'HUNTING';
+        AudioSystem.playAlienDetected();
+        this.vibrate(40);
+        this.emitState();
         this.loopNonXR();
       }
     } catch (err) {
@@ -185,31 +196,33 @@ export class GameEngine {
     }
   }
 
+  private computeRandomSpawnPosition(floorY: number): THREE.Vector3 {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = 2.6 + Math.random() * 2.9;
+    return new THREE.Vector3(
+      this.camera.position.x + Math.sin(angle) * distance,
+      floorY,
+      this.camera.position.z + Math.cos(angle) * distance,
+    );
+  }
+
   placeAlienAtReticle(): void {
     if (this.phase !== 'PLACING' || this.isDisposed) return;
     AudioSystem.unlock();
 
-    let spawnPos: THREE.Vector3;
     if (this.arMode === 'webxr') {
       if (this.arManager.hitTestManager.hasValidHit()) {
-        spawnPos = this.arManager.hitTestManager.getLastHitPosition();
+        this.lastFloorY = this.arManager.hitTestManager.getLastHitPosition().y;
       } else {
-        // Fallback placement 2.6m ahead at estimated floor if hit-test surface not locked yet
-        this.camera.updateMatrixWorld();
-        _camForward.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
-        _camForward.y = 0;
-        if (_camForward.lengthSq() < 0.001) _camForward.set(0, 0, -1);
-        _camForward.normalize();
-        spawnPos = this.camera.position.clone().addScaledVector(_camForward, 2.6);
-        spawnPos.y -= 1.25;
+        this.lastFloorY = this.camera.position.y - 1.25;
       }
       this.arManager.hitTestManager.hideReticle();
     } else {
-      spawnPos = this.fallbackReticle.position.clone();
-      spawnPos.y = 0;
+      this.lastFloorY = 0;
       this.fallbackReticle.visible = false;
     }
 
+    const spawnPos = this.computeRandomSpawnPosition(this.lastFloorY);
     this.spawnAlienAt(spawnPos);
     this.alienPlaced = true;
     this.phase = 'HUNTING';
@@ -235,8 +248,14 @@ export class GameEngine {
     this.alienRig.root.position.copy(position);
     this.scene.add(this.alienRig.root);
 
+    const arenaOrigin = new THREE.Vector3(this.camera.position.x, position.y, this.camera.position.z);
     this.alienAI = AlienAI.createContext();
-    this.alienMove = AlienMovement.create(position, this.arMode === 'webxr' ? 5.5 : 7.5);
+    this.alienMove = AlienMovement.create(
+      position,
+      arenaOrigin,
+      this.arMode === 'webxr' ? 5.8 : 7.8,
+    );
+    this.alienRig.root.rotation.y = this.alienMove.rotationY;
     this.alienSpawnedAt = performance.now();
     this.alienScannedThisHunt = false;
     this.captureProgress = 0;
@@ -252,9 +271,25 @@ export class GameEngine {
     this.pendingCaptureFinish = false;
     this.capturedDissolveTimer = 0;
     this.scanResult = null;
-    this.alienPlaced = false;
-    this.phase = 'PLACING';
-    this.fallbackReticle.visible = this.arMode !== 'webxr';
+
+    if (this.arMode !== 'webxr' || this.arManager.hitTestManager.hasValidHit()) {
+      const floorY =
+        this.arMode === 'webxr'
+          ? this.arManager.hitTestManager.getLastHitPosition().y
+          : this.lastFloorY;
+      this.lastFloorY = floorY;
+      const randomSpawn = this.computeRandomSpawnPosition(floorY);
+      this.spawnAlienAt(randomSpawn);
+      this.alienPlaced = true;
+      this.phase = 'HUNTING';
+      this.fallbackReticle.visible = false;
+      AudioSystem.playAlienDetected();
+      this.vibrate(35);
+    } else {
+      this.alienPlaced = false;
+      this.phase = 'PLACING';
+      this.fallbackReticle.visible = false;
+    }
     this.emitState();
   }
 

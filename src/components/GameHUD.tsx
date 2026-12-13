@@ -164,21 +164,21 @@ export function GameHUD({
             <div className="text-sm font-display font-bold text-amber-300">
               {gameState.arMode === 'webxr'
                 ? gameState.surfaceDetected
-                  ? 'Tempat Terdeteksi'
+                  ? 'Ruangan Terdeteksi'
                   : 'Mengarahkan Kamera ke Lantai...'
-                : 'Tentukan Titik Penampakan'}
+                : 'Memindai Sekitar...'}
             </div>
             <p className="text-xs text-stone-300 mt-1">
               {gameState.arMode === 'webxr'
-                ? 'Arahkan kamera ke lantai atau sudut ruangan, lalu tekan tombol di bawah untuk merasakan kehadiran hantu.'
-                : 'Geser layar untuk melihat sekitar, lalu tekan tombol di bawah untuk memunculkan hantu.'}
+                ? 'Arahkan kamera ke lantai untuk memindai ruangan, lalu ketuk tombol di bawah agar hantu muncul secara acak di sekitar Anda.'
+                : 'Ketuk tombol di bawah agar hantu muncul secara acak di sekitar Anda.'}
             </p>
             <button
               type="button"
               onClick={onPlaceAlien}
               className="mt-3 w-full h-11 rounded-xl bg-amber-600 hover:bg-amber-500 text-stone-950 font-display font-bold text-sm tracking-wide active:scale-95 transition-transform"
             >
-              MUNCULKAN PENAMPAKAN
+              MULAI PERBURUAN
             </button>
           </div>
         )}
@@ -223,7 +223,7 @@ export function GameHUD({
       </div>
 
       {/* BOTTOM ACTION DECK */}
-      <div className="flex flex-col gap-2 pb-1">
+      <div className="flex flex-col gap-2 pb-4 sm:pb-2">
         {gameState.phase === 'HUNTING' && (
           <div className="pointer-events-auto">
             <AlienInfo alien={gameState.activeAlien} scanResult={gameState.scanResult} />
@@ -285,16 +285,18 @@ export function GameHUD({
             <div className="w-16" />
           )}
 
-          {/* Center Capture Beam Button */}
-          <CaptureButton
-            disabled={gameState.phase !== 'HUNTING'}
-            isLocked={gameState.isCrosshairOnTarget}
-            inRange={gameState.inCaptureRange}
-            isCapturing={gameState.isCapturing}
-            progress={gameState.captureProgress}
-            onHoldStart={onCaptureStart}
-            onHoldEnd={onCaptureEnd}
-          />
+          {/* Center Capture Beam Button (elevated for mobile thumb reach) */}
+          <div className="mb-7 sm:mb-2">
+            <CaptureButton
+              disabled={gameState.phase !== 'HUNTING'}
+              isLocked={gameState.isCrosshairOnTarget}
+              inRange={gameState.inCaptureRange}
+              isCapturing={gameState.isCapturing}
+              progress={gameState.captureProgress}
+              onHoldStart={onCaptureStart}
+              onHoldEnd={onCaptureEnd}
+            />
+          </div>
 
           {/* Right Scanner Button */}
           <ScannerButton

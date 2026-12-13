@@ -5,8 +5,15 @@ export interface MovementState {
   position: THREE.Vector3;
   anchorOrigin: THREE.Vector3;
   waypoint: THREE.Vector3;
+  currentDir: THREE.Vector3;
   rotationY: number;
   waypointTimer: number;
+  nextWaypointDuration: number;
+  directionTimer: number;
+  nextShiftDuration: number;
+  wanderAngle: number;
+  strafeSign: 1 | -1;
+  escapeDodgeAngle: number;
   arenaRadius: number;
   floorY: number;
 }
@@ -14,24 +21,42 @@ export interface MovementState {
 const _desiredDir = new THREE.Vector3();
 const _awayDir = new THREE.Vector3();
 const _tangent = new THREE.Vector3();
+const _rotatedDir = new THREE.Vector3();
 
 export class AlienMovement {
-  static create(spawnPos: THREE.Vector3, arenaRadius = 7.5): MovementState {
-    const wp = this.pickRandomWaypoint(spawnPos, arenaRadius * 0.75, spawnPos.y);
+  static create(
+    spawnPos: THREE.Vector3,
+    arenaOrigin: THREE.Vector3 = spawnPos,
+    arenaRadius = 7.5,
+  ): MovementState {
+    const floorY = spawnPos.y;
+    const origin = new THREE.Vector3(arenaOrigin.x, floorY, arenaOrigin.z);
+    const wp = this.pickRandomWaypoint(origin, arenaRadius * 0.8, floorY);
+    const initialRot = Math.random() * Math.PI * 2;
+    const initialDir = new THREE.Vector3(Math.sin(initialRot), 0, Math.cos(initialRot));
+
     return {
       position: spawnPos.clone(),
-      anchorOrigin: spawnPos.clone(),
+      anchorOrigin: origin,
       waypoint: wp,
-      rotationY: Math.random() * Math.PI * 2,
+      currentDir: initialDir,
+      rotationY: initialRot,
       waypointTimer: 0,
+      nextWaypointDuration: 1.6 + Math.random() * 1.8,
+      directionTimer: 0,
+      nextShiftDuration: 0.9 + Math.random() * 1.5,
+      wanderAngle: (Math.random() - 0.5) * Math.PI * 0.9,
+      strafeSign: Math.random() < 0.5 ? 1 : -1,
+      escapeDodgeAngle: (Math.random() - 0.5) * 1.3,
       arenaRadius,
-      floorY: spawnPos.y,
+      floorY,
     };
   }
 
   static pickRandomWaypoint(origin: THREE.Vector3, maxRadius: number, floorY: number): THREE.Vector3 {
     const angle = Math.random() * Math.PI * 2;
-    const r = 1.2 + Math.random() * Math.max(1.5, maxRadius - 1.2);
+    const minR = 1.6;
+    const r = minR + Math.random() * Math.max(1.8, maxRadius - minR);
     return new THREE.Vector3(
       origin.x + Math.cos(angle) * r,
       floorY,
@@ -51,13 +76,33 @@ export class AlienMovement {
     if (state === 'CAPTURED') return;
 
     move.waypointTimer += dt;
+    move.directionTimer += dt;
+
+    // Keep anchor gently following the player if they walk far in fallback/AR mode
+    const playerDx = playerPos.x - move.anchorOrigin.x;
+    const playerDz = playerPos.z - move.anchorOrigin.z;
+    if (Math.hypot(playerDx, playerDz) > 3.5) {
+      move.anchorOrigin.x += playerDx * Math.min(1, dt * 0.8);
+      move.anchorOrigin.z += playerDz * Math.min(1, dt * 0.8);
+    }
+
+    // Periodically randomize direction bias, orbit polarity, and dodge angle
+    if (move.directionTimer >= move.nextShiftDuration) {
+      move.directionTimer = 0;
+      move.nextShiftDuration = 0.85 + Math.random() * 1.65;
+      move.wanderAngle = (Math.random() - 0.5) * Math.PI * 1.05;
+      if (Math.random() < 0.6) {
+        move.strafeSign = move.strafeSign === 1 ? -1 : 1;
+      }
+      move.escapeDodgeAngle = (Math.random() - 0.5) * 1.5;
+    }
 
     if (state === 'IDLE' || state === 'DETECTED') {
-      // Face toward or cautiously sideways to player
+      // Face generally toward player with slight restless sway
       const dx = playerPos.x - move.position.x;
       const dz = playerPos.z - move.position.z;
-      const targetRot = Math.atan2(dx, dz);
-      move.rotationY = this.dampAngle(move.rotationY, targetRot, 5, dt);
+      const targetRot = Math.atan2(dx, dz) + Math.sin(performance.now() * 0.002 + move.wanderAngle) * 0.28;
+      move.rotationY = this.dampAngle(move.rotationY, targetRot, 4.5, dt);
       return;
     }
 
@@ -68,38 +113,44 @@ export class AlienMovement {
 
     if (state === 'PATROL') {
       const distToWp = move.position.distanceTo(move.waypoint);
-      if (distToWp < 0.45 || move.waypointTimer > 4.2) {
+      if (distToWp < 0.55 || move.waypointTimer >= move.nextWaypointDuration) {
         move.waypoint.copy(
           this.pickRandomWaypoint(move.anchorOrigin, move.arenaRadius * 0.85, move.floorY),
         );
         move.waypointTimer = 0;
+        move.nextWaypointDuration = 1.5 + Math.random() * 1.9;
       }
       _desiredDir.subVectors(move.waypoint, move.position);
       _desiredDir.y = 0;
       if (_desiredDir.lengthSq() > 0.001) {
         _desiredDir.normalize();
+        // Add random angular wander so patrol paths curve and dart unpredictably
+        const wanderOffset = move.wanderAngle * 0.42;
+        this.rotateHorizontal(_desiredDir, wanderOffset, _rotatedDir);
+        _desiredDir.copy(_rotatedDir);
       }
     } else if (state === 'ESCAPE') {
       speed = species.escapeSpeed * stabilizerSlowMultiplier;
       _awayDir.subVectors(move.position, playerPos);
       _awayDir.y = 0;
       if (_awayDir.lengthSq() < 0.001) {
-        _awayDir.set(Math.cos(move.rotationY), 0, Math.sin(move.rotationY));
+        _awayDir.set(Math.sin(move.rotationY), 0, Math.cos(move.rotationY));
       } else {
         _awayDir.normalize();
       }
 
-      // Add erratic dodge for Phantom & Zippy
-      const dodge =
+      // Randomized erratic zig-zag escape instead of a predictable straight line
+      const wave =
         species.type === 'PHANTOM'
-          ? Math.sin(performance.now() * 0.005) * 0.75
+          ? Math.sin(performance.now() * 0.0055) * 0.6
           : species.type === 'ZIPPY'
-            ? Math.sin(performance.now() * 0.004) * 0.45
-            : 0.2;
+            ? Math.sin(performance.now() * 0.0045) * 0.4
+            : Math.sin(performance.now() * 0.003) * 0.25;
+      const dodge = move.escapeDodgeAngle * 0.65 + wave;
       _tangent.set(-_awayDir.z, 0, _awayDir.x);
       _desiredDir.copy(_awayDir).addScaledVector(_tangent, dodge).normalize();
     } else if (state === 'CHASE' || state === 'EXPOSED') {
-      // Orbit/strafe around player while trying to keep optimal distance
+      // Unpredictable circling & weaving around player (flips direction randomly)
       _awayDir.subVectors(move.position, playerPos);
       _awayDir.y = 0;
       const currentDist = _awayDir.length();
@@ -107,27 +158,42 @@ export class AlienMovement {
       else _awayDir.set(0, 0, 1);
 
       _tangent.set(-_awayDir.z, 0, _awayDir.x);
-      const strafeDir = species.type === 'PHANTOM' ? Math.sin(performance.now() * 0.0022) : 1;
+      const weave = Math.sin(performance.now() * 0.0026 + move.wanderAngle) * 0.35;
+      const strafeStrength = move.strafeSign * 0.85 + weave;
       const radialPush =
-        currentDist < species.escapeRadius + 0.6
-          ? 0.55
-          : currentDist > species.captureRange - 0.5
-            ? -0.35
-            : 0;
+        currentDist < species.escapeRadius + 0.65
+          ? 0.58
+          : currentDist > species.captureRange - 0.45
+            ? -0.42
+            : Math.sin(move.wanderAngle) * 0.22;
       _desiredDir
         .copy(_tangent)
-        .multiplyScalar(strafeDir * 0.85)
-        .addScaledVector(_awayDir, radialPush)
-        .normalize();
-      speed *= state === 'EXPOSED' ? 0.75 : 0.95;
+        .multiplyScalar(strafeStrength)
+        .addScaledVector(_awayDir, radialPush);
+      if (_desiredDir.lengthSq() > 0.001) {
+        _desiredDir.normalize();
+      } else {
+        _desiredDir.copy(_tangent);
+      }
+      speed *= state === 'EXPOSED' ? 0.78 : 0.96;
     }
 
-    // Apply smooth movement
-    move.position.x += _desiredDir.x * speed * dt;
-    move.position.z += _desiredDir.z * speed * dt;
+    // Smooth steering toward desired random direction so turns look natural
+    const steerBlend = 1 - Math.exp(-5.5 * dt);
+    move.currentDir.lerp(_desiredDir, steerBlend);
+    move.currentDir.y = 0;
+    if (move.currentDir.lengthSq() > 0.0001) {
+      move.currentDir.normalize();
+    } else {
+      move.currentDir.copy(_desiredDir);
+    }
+
+    // Apply movement along steered direction
+    move.position.x += move.currentDir.x * speed * dt;
+    move.position.z += move.currentDir.z * speed * dt;
     move.position.y = move.floorY;
 
-    // Enforce safe virtual arena perimeter around anchorOrigin so alien never leaves play zone
+    // Enforce safe virtual arena perimeter around anchorOrigin so ghost never leaves play zone
     const offsetX = move.position.x - move.anchorOrigin.x;
     const offsetZ = move.position.z - move.anchorOrigin.z;
     const distFromOrigin = Math.hypot(offsetX, offsetZ);
@@ -135,26 +201,32 @@ export class AlienMovement {
       const clampedScale = move.arenaRadius / distFromOrigin;
       move.position.x = move.anchorOrigin.x + offsetX * clampedScale;
       move.position.z = move.anchorOrigin.z + offsetZ * clampedScale;
-      // Pick new waypoint back toward center
       move.waypoint.copy(
-        this.pickRandomWaypoint(move.anchorOrigin, move.arenaRadius * 0.5, move.floorY),
+        this.pickRandomWaypoint(move.anchorOrigin, move.arenaRadius * 0.6, move.floorY),
       );
       move.waypointTimer = 0;
+      move.wanderAngle = (Math.random() - 0.5) * 0.6;
     }
 
-    // Prevent alien from clipping directly inside the player's camera (< 1.1m)
+    // Prevent ghost from clipping directly inside the player's camera (< 1.2m)
     const pDx = move.position.x - playerPos.x;
     const pDz = move.position.z - playerPos.z;
     const pDist = Math.hypot(pDx, pDz);
-    if (pDist < 1.15 && pDist > 0.001) {
-      move.position.x = playerPos.x + (pDx / pDist) * 1.15;
-      move.position.z = playerPos.z + (pDz / pDist) * 1.15;
+    if (pDist < 1.2 && pDist > 0.001) {
+      move.position.x = playerPos.x + (pDx / pDist) * 1.2;
+      move.position.z = playerPos.z + (pDz / pDist) * 1.2;
     }
 
-    if (_desiredDir.lengthSq() > 0.001) {
-      const targetRot = Math.atan2(_desiredDir.x, _desiredDir.z);
-      move.rotationY = this.dampAngle(move.rotationY, targetRot, 8, dt);
+    if (move.currentDir.lengthSq() > 0.001) {
+      const targetRot = Math.atan2(move.currentDir.x, move.currentDir.z);
+      move.rotationY = this.dampAngle(move.rotationY, targetRot, 7, dt);
     }
+  }
+
+  private static rotateHorizontal(vec: THREE.Vector3, angleRad: number, out: THREE.Vector3): void {
+    const c = Math.cos(angleRad);
+    const s = Math.sin(angleRad);
+    out.set(vec.x * c - vec.z * s, 0, vec.x * s + vec.z * c);
   }
 
   private static dampAngle(current: number, target: number, lambda: number, dt: number): number {
